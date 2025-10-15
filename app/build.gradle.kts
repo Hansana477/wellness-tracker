@@ -50,5 +50,4 @@ dependencies {
     implementation("androidx.navigation:navigation-ui-ktx:2.8.3")
     implementation("com.google.code.gson:gson:2.10.1")
     implementation("androidx.cardview:cardview:1.0.0")
-    implementation("androidx.work:work-runtime-ktx:2.9.0")
 }

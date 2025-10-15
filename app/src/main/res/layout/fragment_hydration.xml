@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="false"
     tools:context=".ui.hydration.HydrationFragment">
 
     <LinearLayout
@@ -45,7 +47,8 @@
                     android:layout_height="8dp"
                     android:layout_marginBottom="12dp"
                     android:max="100"
-                    android:progress="0" />
+                    android:progress="0"
+                    android:progressDrawable="@drawable/progress_bar_hydration" />
 
                 <!-- Progress Text -->
                 <LinearLayout
@@ -69,7 +72,7 @@
                         android:text="0%"
                         android:textSize="16sp"
                         android:textStyle="bold"
-                        android:textColor="@android:color/holo_blue_bright" />
+                        android:textColor="@color/primary_green" />
 
                 </LinearLayout>
 
@@ -87,7 +90,7 @@
                         android:text="0ml"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@android:color/holo_blue_bright" />
+                        android:textColor="@color/primary_green" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -114,7 +117,7 @@
                     android:layout_marginTop="8dp"
                     android:text="Remaining: 2000ml"
                     android:textSize="14sp"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/text_secondary"
                     android:gravity="center" />
 
             </LinearLayout>
@@ -143,7 +146,9 @@
                 android:layout_weight="1"
                 android:text="250ml"
                 android:layout_marginEnd="4dp"
-                style="@style/Widget.Material3.Button.OutlinedButton" />
+                android:backgroundTint="@color/primary_green"
+                android:textColor="@color/white"
+                style="@style/Widget.Material3.Button" />
 
             <Button
                 android:id="@+id/btnAdd500ml"
@@ -153,7 +158,9 @@
                 android:text="500ml"
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
-                style="@style/Widget.Material3.Button.OutlinedButton" />
+                android:backgroundTint="@color/primary_green"
+                android:textColor="@color/white"
+                style="@style/Widget.Material3.Button" />
 
             <Button
                 android:id="@+id/btnAddCustom"
@@ -162,6 +169,8 @@
                 android:layout_weight="1"
                 android:text="Custom"
                 android:layout_marginStart="4dp"
+                android:textColor="@color/primary_green"
+                android:strokeColor="@color/primary_green"
                 style="@style/Widget.Material3.Button.OutlinedButton" />
 
         </LinearLayout>
@@ -195,6 +204,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Add"
+                android:backgroundTint="@color/primary_green"
+                android:textColor="@color/white"
                 style="@style/Widget.Material3.Button" />
 
         </LinearLayout>
@@ -232,103 +243,22 @@
 
         </LinearLayout>
 
-        <!-- Reminder Mode Selection -->
-        <LinearLayout
+        <!-- Reminder Settings -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:text="Reminder Settings"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Reminder Mode:"
-                android:textSize="16sp"
-                android:layout_gravity="center_vertical" />
-
-            <RadioGroup
-                android:id="@+id/radioGroupReminderMode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/radioTimeBased"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Times"
-                    android:checked="true" />
-
-                <RadioButton
-                    android:id="@+id/radioIntervalBased"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Interval" />
-
-            </RadioGroup>
-
-        </LinearLayout>
-
-        <!-- Specific Times Section -->
-        <LinearLayout
-            android:id="@+id/layoutSpecificTimes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Reminder Times:"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="4dp">
-
-                <Button
-                    android:id="@+id/btnAddTime"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Add Time"
-                    android:layout_marginEnd="4dp"
-                    style="@style/Widget.Material3.Button.OutlinedButton" />
-
-                <Button
-                    android:id="@+id/btnClearAllTimes"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Clear All"
-                    android:layout_marginStart="4dp"
-                    style="@style/Widget.Material3.Button.OutlinedButton" />
-
-            </LinearLayout>
-
-            <ListView
-                android:id="@+id/listReminderTimes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="100dp"
-                android:maxHeight="200dp" />
-
-        </LinearLayout>
-
-        <!-- Interval Settings Section (Hidden by default) -->
+        <!-- Interval Settings Section -->
         <LinearLayout
             android:id="@+id/layoutIntervalSettings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="8dp"
-            android:visibility="gone">
+            android:layout_marginBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -354,70 +284,9 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Start Time:"
-                    android:textSize="16sp"
-                    android:layout_gravity="center_vertical" />
-
-                <Button
-                    android:id="@+id/btnStartTime"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="08:00"
-                    android:layout_marginEnd="4dp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="End Time:"
-                    android:textSize="16sp"
-                    android:layout_gravity="center_vertical"
-                    android:gravity="center" />
-
-                <Button
-                    android:id="@+id/btnEndTime"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="22:00"
-                    android:layout_marginStart="4dp" />
-
-            </LinearLayout>
 
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Enable Reminders:"
-                android:textSize="16sp"
-                android:layout_gravity="center_vertical" />
-
-            <Switch
-                android:id="@+id/switchReminders"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true" />
-
-        </LinearLayout>
 
         <!-- Save Settings Button -->
         <Button
@@ -426,7 +295,10 @@
             android:layout_height="wrap_content"
             android:text="Save Settings"
             android:layout_marginBottom="8dp"
+            android:backgroundTint="@color/primary_green"
+            android:textColor="@color/white"
             style="@style/Widget.Material3.Button" />
+
 
         <!-- Today's History -->
         <TextView
@@ -440,9 +312,8 @@
         <ListView
             android:id="@+id/listHydrationHistory"
             android:layout_width="match_parent"
-            android:layout_height="250dp"
+            android:layout_height="wrap_content"
             android:minHeight="200dp"
-            android:maxHeight="300dp"
             android:divider="@android:color/transparent"
             android:dividerHeight="8dp"
             android:scrollbars="vertical"

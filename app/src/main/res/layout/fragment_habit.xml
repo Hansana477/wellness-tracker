@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="false"
     tools:context=".ui.habits.HabitFragment">
 
     <LinearLayout
@@ -36,71 +38,100 @@
                     android:gravity="center"
                     android:layout_marginBottom="12dp" />
 
-                <ProgressBar
-                    android:id="@+id/progressBarHabits"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:max="100"
-                    android:progress="0" />
-
+                <!-- Progress Box Layout -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="8dp">
+                    android:background="@drawable/progress_box_background"
+                    android:padding="20dp"
+                    android:layout_marginBottom="16dp">
 
-                    <TextView
+                    <!-- Circular Progress -->
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginEnd="20dp">
+
+                        <ProgressBar
+                            android:id="@+id/progressBarHabits"
+                            style="@android:style/Widget.ProgressBar.Horizontal"
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/circular_progress_green"
+                            android:indeterminate="false" />
+
+                        <TextView
+                            android:id="@+id/tvCircularProgress"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="0%"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/primary_green" />
+
+                    </FrameLayout>
+
+                    <!-- Progress Text -->
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Completed"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical"
+                        android:gravity="center_vertical">
 
-                    <TextView
-                        android:id="@+id/tvProgressPercentage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0%"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/holo_green_dark" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:layout_marginBottom="8dp">
+
+                            <TextView
+                                android:id="@+id/tvCompletedCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0"
+                                android:textSize="24sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/primary_green" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text=" / "
+                                android:textSize="24sp"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvTotalHabits"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0"
+                                android:textSize="24sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/primary_green" />
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvProgressPercentage"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="0% Complete"
+                            android:textSize="14sp"
+                            android:textColor="@color/text_primary"
+                            android:gravity="center"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvCompletedCount"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="0"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@android:color/holo_green_dark" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="/"
-                        android:textSize="16sp"
-                        android:layout_gravity="center_vertical" />
-
-                    <TextView
-                        android:id="@+id/tvTotalHabits"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvStreakInfo"
@@ -109,7 +140,7 @@
                     android:layout_marginTop="8dp"
                     android:text=""
                     android:textSize="12sp"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/text_secondary"
                     android:gravity="center" />
 
             </LinearLayout>
@@ -147,53 +178,6 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Time Selection -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Time: "
-                android:layout_gravity="center_vertical"
-                android:textSize="16sp"
-                android:layout_marginEnd="8dp" />
-
-            <Button
-                android:id="@+id/btnTimePicker"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Select Time"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-
-        <!-- Frequency Selection -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Frequency: "
-                android:layout_gravity="center_vertical"
-                android:textSize="16sp"
-                android:layout_marginEnd="8dp" />
-
-            <Spinner
-                android:id="@+id/spinnerFrequency"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-        </LinearLayout>
 
         <!-- Category Selection -->
         <LinearLayout
@@ -218,28 +202,6 @@
 
         </LinearLayout>
 
-        <!-- Reminder Toggle -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Enable Reminder: "
-                android:layout_gravity="center_vertical"
-                android:textSize="16sp"
-                android:layout_marginEnd="8dp" />
-
-            <Switch
-                android:id="@+id/switchReminder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true" />
-
-        </LinearLayout>
 
         <!-- Add Habit Button -->
         <Button
@@ -248,6 +210,8 @@
             android:layout_height="wrap_content"
             android:text="Add Habit"
             android:layout_marginBottom="16dp"
+            android:backgroundTint="@color/primary_green"
+            android:textColor="@color/white"
             style="@style/Widget.Material3.Button" />
 
         <!-- Habits List -->
@@ -265,7 +229,10 @@
             android:layout_height="wrap_content"
             android:minHeight="200dp"
             android:divider="@android:color/transparent"
-            android:dividerHeight="8dp" />
+            android:dividerHeight="8dp"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="false"
+            android:transcriptMode="normal" />
 
     </LinearLayout>
 

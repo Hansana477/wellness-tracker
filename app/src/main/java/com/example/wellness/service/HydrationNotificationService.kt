@@ -5,10 +5,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.example.wellness.ui.main.MainActivity
+import com.example.wellness.receiver.HydrationQuickActionReceiver
 import com.example.wellness.R
 
 class HydrationNotificationService(private val context: Context) {
@@ -22,6 +25,22 @@ class HydrationNotificationService(private val context: Context) {
 
     init {
         createNotificationChannel()
+    }
+
+    private fun hasNotificationPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true // Permission is automatically granted for older versions
+        }
+    }
+
+    private fun areNotificationsEnabled(): Boolean {
+        val prefs = context.getSharedPreferences("wellness_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("notifications_enabled", true)
     }
 
     private fun createNotificationChannel() {
@@ -42,6 +61,17 @@ class HydrationNotificationService(private val context: Context) {
     }
 
     fun showHydrationReminder(currentIntake: Int = 0, dailyGoal: Int = 2000) {
+        // Check if notifications are enabled and permission is granted
+        if (!areNotificationsEnabled()) {
+            android.util.Log.w("HydrationNotificationService", "Notifications are disabled in settings")
+            return
+        }
+        
+        if (!hasNotificationPermission()) {
+            android.util.Log.w("HydrationNotificationService", "Notification permission not granted")
+            return
+        }
+
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("navigate_to", "hydration")
@@ -60,6 +90,25 @@ class HydrationNotificationService(private val context: Context) {
             0
         }
 
+        // Create quick action buttons for common amounts
+        val add250mlIntent = Intent(context, HydrationQuickActionReceiver::class.java).apply {
+            action = "com.example.wellness.QUICK_ADD_WATER"
+            putExtra("amount", 250)
+        }
+        val add250mlPendingIntent = PendingIntent.getBroadcast(
+            context, 1, add250mlIntent, 
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val add500mlIntent = Intent(context, HydrationQuickActionReceiver::class.java).apply {
+            action = "com.example.wellness.QUICK_ADD_WATER"
+            putExtra("amount", 500)
+        }
+        val add500mlPendingIntent = PendingIntent.getBroadcast(
+            context, 2, add500mlIntent, 
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_hydration)
             .setContentTitle("💧 Time to Hydrate!")
@@ -72,6 +121,8 @@ class HydrationNotificationService(private val context: Context) {
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 300, 200, 300))
             .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .addAction(R.drawable.ic_hydration, "250ml", add250mlPendingIntent)
+            .addAction(R.drawable.ic_hydration, "500ml", add500mlPendingIntent)
             .build()
 
         with(NotificationManagerCompat.from(context)) {
@@ -80,6 +131,17 @@ class HydrationNotificationService(private val context: Context) {
     }
 
     fun showGoalAchievedNotification() {
+        // Check if notifications are enabled and permission is granted
+        if (!areNotificationsEnabled()) {
+            android.util.Log.w("HydrationNotificationService", "Notifications are disabled in settings")
+            return
+        }
+        
+        if (!hasNotificationPermission()) {
+            android.util.Log.w("HydrationNotificationService", "Notification permission not granted")
+            return
+        }
+
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("navigate_to", "hydration")
@@ -107,6 +169,49 @@ class HydrationNotificationService(private val context: Context) {
 
         with(NotificationManagerCompat.from(context)) {
             notify(NOTIFICATION_ID + 1, notification)
+        }
+    }
+    
+    
+    fun showSettingsSavedNotification(intervalMinutes: Int) {
+        // Check if notifications are enabled and permission is granted
+        if (!areNotificationsEnabled()) {
+            android.util.Log.w("HydrationNotificationService", "Notifications are disabled in settings")
+            return
+        }
+        
+        if (!hasNotificationPermission()) {
+            android.util.Log.w("HydrationNotificationService", "Notification permission not granted")
+            return
+        }
+
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("navigate_to", "hydration")
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_hydration)
+            .setContentTitle("✅ Hydration Settings Saved!")
+            .setContentText("Reminders set for every $intervalMinutes minutes")
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("Your hydration reminder settings have been saved successfully! " +
+                        "You'll receive notifications every $intervalMinutes minutes to remind you to stay hydrated."))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .build()
+
+        with(NotificationManagerCompat.from(context)) {
+            notify(NOTIFICATION_ID + 3, notification)
         }
     }
 }

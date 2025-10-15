@@ -13,7 +13,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val context = application.applicationContext
     private val prefs: SharedPreferences = context.getSharedPreferences("wellness_settings", Context.MODE_PRIVATE)
 
-    // Notification settings
+
     private val _notificationsEnabled = MutableLiveData<Boolean>()
     val notificationsEnabled: LiveData<Boolean> = _notificationsEnabled
 
@@ -23,18 +23,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val _reminderFrequency = MutableLiveData<String>()
     val reminderFrequency: LiveData<String> = _reminderFrequency
 
-    // Goal settings
+
     private val _waterGoal = MutableLiveData<String>()
     val waterGoal: LiveData<String> = _waterGoal
 
     private val _units = MutableLiveData<String>()
     val units: LiveData<String> = _units
 
-    // Appearance settings
+
     private val _theme = MutableLiveData<String>()
     val theme: LiveData<String> = _theme
 
-    // App info
+
     private val _appVersion = MutableLiveData<String>()
     val appVersion: LiveData<String> = _appVersion
 
@@ -44,12 +44,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun loadSettings() {
-        // Load notification settings
+
         _notificationsEnabled.value = prefs.getBoolean("notifications_enabled", true)
         _hydrationRemindersEnabled.value = prefs.getBoolean("hydration_reminders_enabled", true)
         _reminderFrequency.value = prefs.getString("reminder_frequency", context.getString(R.string.every_2_hours)) ?: context.getString(R.string.every_2_hours)
 
-        // Load goal settings
+
         _waterGoal.value = prefs.getString("water_goal", "8 glasses") ?: "8 glasses"
         _units.value = prefs.getString("units", context.getString(R.string.metric)) ?: context.getString(R.string.metric)
 
@@ -97,15 +97,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun clearAllData() {
-        // Clear all SharedPreferences
+
         prefs.edit().clear().apply()
         
-        // Reset to default values
+
         loadSettings()
     }
 
     fun exportData(): String {
-        // Create a simple JSON-like export of settings
+
         val settings = """
             {
                 "notifications_enabled": ${_notificationsEnabled.value},

@@ -4,6 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="false"
     tools:context=".ui.mood.MoodFragment">
 
     <LinearLayout
@@ -31,7 +33,7 @@
             android:textSize="16sp"
             android:gravity="center"
             android:layout_marginBottom="16dp"
-            android:textColor="@android:color/darker_gray" />
+            android:textColor="@color/text_secondary" />
 
         <!-- How are you feeling today? -->
         <TextView
@@ -75,7 +77,9 @@
             android:layout_height="wrap_content"
             android:max="4"
             android:progress="2"
-            android:layout_marginBottom="24dp" />
+            android:layout_marginBottom="24dp"
+            android:progressDrawable="@drawable/mood_seekbar_progress"
+            android:thumb="@drawable/seekbar_thumb_transparent" />
 
         <!-- Additional Metrics -->
         <LinearLayout
@@ -104,7 +108,7 @@
                     android:layout_height="wrap_content"
                     android:text="Medium"
                     android:textSize="14sp"
-                    android:textColor="@android:color/darker_gray" />
+                    android:textColor="@color/text_secondary" />
 
             </LinearLayout>
 
@@ -114,7 +118,9 @@
                 android:layout_height="wrap_content"
                 android:max="4"
                 android:progress="2"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="16dp"
+                android:progressDrawable="@drawable/mood_seekbar_progress"
+                android:thumb="@drawable/seekbar_thumb_transparent" />
 
             <!-- Stress Level -->
             <LinearLayout
@@ -136,7 +142,7 @@
                     android:layout_height="wrap_content"
                     android:text="Medium"
                     android:textSize="14sp"
-                    android:textColor="@android:color/darker_gray" />
+                    android:textColor="@color/text_secondary" />
 
             </LinearLayout>
 
@@ -146,7 +152,9 @@
                 android:layout_height="wrap_content"
                 android:max="4"
                 android:progress="2"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="16dp"
+                android:progressDrawable="@drawable/mood_seekbar_progress"
+                android:thumb="@drawable/seekbar_thumb_transparent" />
 
         </LinearLayout>
 
@@ -192,6 +200,7 @@
                 android:padding="8dp"
                 android:layout_marginEnd="8dp"
                 android:textSize="12sp"
+                android:textColor="@color/text_primary"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -204,6 +213,7 @@
                 android:padding="8dp"
                 android:layout_marginEnd="8dp"
                 android:textSize="12sp"
+                android:textColor="@color/text_primary"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -216,6 +226,7 @@
                 android:padding="8dp"
                 android:layout_marginEnd="8dp"
                 android:textSize="12sp"
+                android:textColor="@color/text_primary"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -228,6 +239,7 @@
                 android:padding="8dp"
                 android:layout_marginEnd="8dp"
                 android:textSize="12sp"
+                android:textColor="@color/text_primary"
                 android:clickable="true"
                 android:focusable="true" />
 
@@ -240,6 +252,8 @@
             android:layout_height="wrap_content"
             android:text="Save Today's Mood"
             android:layout_marginBottom="24dp"
+            android:backgroundTint="@color/primary_green"
+            android:textColor="@color/white"
             style="@style/Widget.Material3.Button" />
 
         <!-- Mood History -->
@@ -257,7 +271,10 @@
             android:layout_height="wrap_content"
             android:minHeight="200dp"
             android:divider="@android:color/transparent"
-            android:dividerHeight="8dp" />
+            android:dividerHeight="8dp"
+            android:scrollbars="vertical"
+            android:fadeScrollbars="false"
+            android:transcriptMode="normal" />
 
     </LinearLayout>
 

@@ -31,11 +31,9 @@ class HabitAdapter(
         val habit = habits[position]
         
         view.findViewById<TextView>(R.id.tvHabitName).text = habit.name
-        view.findViewById<TextView>(R.id.tvHabitTime).text = "Time: ${habit.time}"
-        view.findViewById<TextView>(R.id.tvHabitFrequency).text = "Frequency: ${habit.frequency}"
         view.findViewById<TextView>(R.id.tvHabitCategory).text = "Category: ${habit.category}"
         
-        // Set description if available
+
         val descriptionView = view.findViewById<TextView>(R.id.tvHabitDescription)
         if (habit.description.isNotEmpty()) {
             descriptionView.text = habit.description
@@ -44,9 +42,9 @@ class HabitAdapter(
             descriptionView.visibility = View.GONE
         }
         
-        // Set reminder icon
+        // Set reminder icon (always show since reminders are always enabled)
         val reminderIcon = view.findViewById<ImageView>(R.id.ivReminderIcon)
-        reminderIcon.visibility = if (habit.isReminderEnabled) View.VISIBLE else View.GONE
+        reminderIcon.visibility = View.VISIBLE
 
         // Set completion checkbox
         val completionCheckbox = view.findViewById<CheckBox>(R.id.cbCompleted)

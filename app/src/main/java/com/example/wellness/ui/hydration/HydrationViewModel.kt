@@ -72,6 +72,10 @@ class HydrationViewModel(application: Application) : AndroidViewModel(applicatio
         // Reschedule reminders with new settings
         reminderManager.scheduleHydrationReminders(settings)
     }
+    
+    fun deleteHydrationEntry(entry: HydrationEntry) {
+        removeWaterIntake(entry)
+    }
 
     private fun updateTodayIntake() {
         val today = getTodayDate()
@@ -206,10 +210,8 @@ class HydrationViewModel(application: Application) : AndroidViewModel(applicatio
         _hydrationSettings.value = settings
         _hydrationEntries.value = hydrationEntries.toList()
         
-        // Schedule reminders if enabled
-        if (settings.reminderEnabled) {
-            reminderManager.scheduleHydrationReminders(settings)
-        }
+        // Schedule reminders
+        reminderManager.scheduleHydrationReminders(settings)
     }
 
     private fun saveSettings(settings: HydrationSettings) {

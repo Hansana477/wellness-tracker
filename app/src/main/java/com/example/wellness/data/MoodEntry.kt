@@ -4,22 +4,22 @@ import java.io.Serializable
 
 data class MoodEntry(
     val id: String = java.util.UUID.randomUUID().toString(),
-    val moodRating: Int, // 1-5 scale (1 = very sad, 5 = very happy)
+    val moodRating: Int,
     val note: String = "",
     val tags: List<String> = emptyList(),
     val timestamp: Long = System.currentTimeMillis(),
-    val energyLevel: Int = 3, // 1-5 scale (1 = very low, 5 = very high)
-    val stressLevel: Int = 3, // 1-5 scale (1 = very low, 5 = very high)
-    val activities: List<String> = emptyList() // Activities done that day
+    val energyLevel: Int = 3,
+    val stressLevel: Int = 3,
+    val activities: List<String> = emptyList()
 ) : Serializable {
     
     fun getMoodEmoji(): String {
         return when (moodRating) {
-            1 -> "😢" // Very Sad
-            2 -> "😔" // Sad
-            3 -> "😐" // Neutral
-            4 -> "😊" // Happy
-            5 -> "😄" // Very Happy
+            1 -> "😢"
+            2 -> "😔"
+            3 -> "😐"
+            4 -> "😊"
+            5 -> "😄"
             else -> "😐"
         }
     }

@@ -1,6 +1,5 @@
 package com.example.wellness.ui.habits
 
-import android.app.TimePickerDialog
 import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -13,29 +12,25 @@ import com.example.wellness.R
 import com.example.wellness.data.Habit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import java.util.*
 
 class HabitFragment : Fragment() {
 
     private lateinit var etHabitName: com.google.android.material.textfield.TextInputEditText
     private lateinit var etHabitDescription: com.google.android.material.textfield.TextInputEditText
-    private lateinit var btnTimePicker: Button
-    private lateinit var spinnerFrequency: Spinner
     private lateinit var spinnerCategory: Spinner
-    private lateinit var switchReminder: Switch
     private lateinit var btnAddHabit: Button
     private lateinit var listHabits: ListView
     private lateinit var adapter: HabitAdapter
     private val habits = mutableListOf<Habit>()
     
-    // Progress tracking views
+
     private lateinit var progressBarHabits: ProgressBar
     private lateinit var tvProgressPercentage: TextView
+    private lateinit var tvCircularProgress: TextView
     private lateinit var tvCompletedCount: TextView
     private lateinit var tvTotalHabits: TextView
     private lateinit var tvStreakInfo: TextView
     
-    private var selectedTime = "09:00"
     private val gson = Gson()
 
     override fun onCreateView(
@@ -46,7 +41,6 @@ class HabitFragment : Fragment() {
 
         initializeViews(view)
         setupSpinners()
-        setupTimePicker()
         setupAddButton()
         loadHabits()
         updateProgress()
@@ -71,66 +65,43 @@ class HabitFragment : Fragment() {
     private fun initializeViews(view: View) {
         etHabitName = view.findViewById(R.id.etHabitName)
         etHabitDescription = view.findViewById(R.id.etHabitDescription)
-        btnTimePicker = view.findViewById(R.id.btnTimePicker)
-        spinnerFrequency = view.findViewById(R.id.spinnerFrequency)
         spinnerCategory = view.findViewById(R.id.spinnerCategory)
-        switchReminder = view.findViewById(R.id.switchReminder)
         btnAddHabit = view.findViewById(R.id.btnAddHabit)
         listHabits = view.findViewById(R.id.listHabits)
         
-        // Progress tracking views
+
         progressBarHabits = view.findViewById(R.id.progressBarHabits)
         tvProgressPercentage = view.findViewById(R.id.tvProgressPercentage)
+        tvCircularProgress = view.findViewById(R.id.tvCircularProgress)
         tvCompletedCount = view.findViewById(R.id.tvCompletedCount)
         tvTotalHabits = view.findViewById(R.id.tvTotalHabits)
         tvStreakInfo = view.findViewById(R.id.tvStreakInfo)
+        
+
+        progressBarHabits.max = 100
+        progressBarHabits.progress = 0
+        progressBarHabits.isIndeterminate = false
     }
 
     private fun setupSpinners() {
-        // Frequency options
-        val frequencyOptions = arrayOf("Daily", "Weekly", "Monthly", "Custom")
-        val frequencyAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, frequencyOptions)
-        frequencyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerFrequency.adapter = frequencyAdapter
 
-        // Category options
         val categoryOptions = arrayOf("Health", "Fitness", "Work", "Personal", "Learning", "General")
         val categoryAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, categoryOptions)
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerCategory.adapter = categoryAdapter
     }
 
-    private fun setupTimePicker() {
-        btnTimePicker.text = selectedTime
-        
-        btnTimePicker.setOnClickListener {
-            val calendar = Calendar.getInstance()
-            val hour = calendar.get(Calendar.HOUR_OF_DAY)
-            val minute = calendar.get(Calendar.MINUTE)
-
-            TimePickerDialog(
-                requireContext(),
-                { _, selectedHour, selectedMinute ->
-                    selectedTime = String.format("%02d:%02d", selectedHour, selectedMinute)
-                    btnTimePicker.text = selectedTime
-                },
-                hour,
-                minute,
-                true
-            ).show()
-        }
-    }
 
     private fun setupAddButton() {
         btnAddHabit.setOnClickListener {
             if (validateInput()) {
                 val habit = Habit(
                     name = etHabitName.text.toString().trim(),
-                    time = selectedTime,
-                    frequency = spinnerFrequency.selectedItem.toString(),
+                    time = "09:00", 
+                    frequency = "Daily",
                     description = etHabitDescription.text.toString().trim(),
                     category = spinnerCategory.selectedItem.toString(),
-                    isReminderEnabled = switchReminder.isChecked
+                    isReminderEnabled = true
                 )
                 
                 habits.add(habit)
@@ -170,7 +141,8 @@ class HabitFragment : Fragment() {
         }
 
         progressBarHabits.progress = percentage
-        tvProgressPercentage.text = "$percentage%"
+        tvProgressPercentage.text = "$percentage% Complete"
+        tvCircularProgress.text = "$percentage%"
         tvCompletedCount.text = completedToday.toString()
         tvTotalHabits.text = totalHabits.toString()
 
@@ -209,11 +181,7 @@ class HabitFragment : Fragment() {
     private fun clearInputs() {
         etHabitName.text?.clear()
         etHabitDescription.text?.clear()
-        selectedTime = "09:00"
-        btnTimePicker.text = selectedTime
-        spinnerFrequency.setSelection(0)
         spinnerCategory.setSelection(0)
-        switchReminder.isChecked = true
     }
 
     private fun saveHabits() {

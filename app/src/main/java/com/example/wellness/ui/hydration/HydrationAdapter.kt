@@ -5,7 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import com.example.wellness.R
 import com.example.wellness.data.HydrationEntry
 import java.text.SimpleDateFormat
@@ -13,7 +16,8 @@ import java.util.*
 
 class HydrationAdapter(
     private val context: Context,
-    private val hydrationEntries: MutableList<HydrationEntry>
+    private val hydrationEntries: MutableList<HydrationEntry>,
+    private val onDeleteEntry: (HydrationEntry) -> Unit
 ) : BaseAdapter() {
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -47,6 +51,11 @@ class HydrationAdapter(
             noteView.visibility = View.GONE
         }
 
+        // Setup delete button
+        view.findViewById<Button>(R.id.btnDelete).setOnClickListener {
+            showDeleteConfirmationDialog(entry)
+        }
+
         // Highlight newly added entries (first item and recently added)
         val isNewlyAdded = position == 0 && entry.timestamp > lastAddedTimestamp - 5000 // Within 5 seconds
         if (isNewlyAdded) {
@@ -60,6 +69,18 @@ class HydrationAdapter(
         }
 
         return view
+    }
+    
+    private fun showDeleteConfirmationDialog(entry: HydrationEntry) {
+        AlertDialog.Builder(context)
+            .setTitle("Delete Entry")
+            .setMessage("Are you sure you want to delete ${entry.amount}ml from ${timeFormat.format(Date(entry.timestamp))}?")
+            .setPositiveButton("Delete") { _, _ ->
+                onDeleteEntry(entry)
+                Toast.makeText(context, "Entry deleted", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
     
     fun markNewEntryAdded() {

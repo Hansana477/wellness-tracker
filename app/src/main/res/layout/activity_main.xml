@@ -21,8 +21,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
+        android:background="@color/background_white"
         app:menu="@menu/bottom_nav_menu"
-        app:itemIconTint="@color/black"
-        app:itemTextColor="@color/black" />
+        app:itemIconTint="@drawable/nav_item_color"
+        app:itemTextColor="@drawable/nav_item_color"
+        app:itemRippleColor="@color/primary_green_ultra_light"
+        app:itemActiveIndicatorStyle="@style/NavItemActiveIndicator" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

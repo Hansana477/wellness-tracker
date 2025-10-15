@@ -36,6 +36,16 @@
                 <action android:name="com.example.wellness.HYDRATION_REMINDER" />
             </intent-filter>
         </receiver>
+
+        <!-- Hydration quick action broadcast receiver -->
+        <receiver
+            android:name=".receiver.HydrationQuickActionReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.wellness.QUICK_ADD_WATER" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

@@ -131,10 +131,11 @@ class MoodFragment : Fragment() {
                 if (selectedTags.contains(tagName)) {
                     selectedTags.remove(tagName)
                     chip.setBackgroundResource(R.drawable.chip_unselected)
+                    chip.setTextColor(resources.getColor(R.color.text_primary, null))
                 } else {
                     selectedTags.add(tagName)
                     chip.setBackgroundResource(R.drawable.chip_selected)
-                    chip.setTextColor(resources.getColor(android.R.color.white, null))
+                    chip.setTextColor(resources.getColor(R.color.white, null))
                 }
             }
         }
@@ -161,13 +162,25 @@ class MoodFragment : Fragment() {
     }
 
     private fun setupMoodHistory() {
-        moodAdapter = MoodAdapter(requireContext(), mutableListOf())
+        moodAdapter = MoodAdapter(
+            requireContext(), 
+            mutableListOf(),
+            onDeleteEntry = { entry ->
+                viewModel.deleteMoodEntry(entry)
+            }
+        )
         listMoodHistory.adapter = moodAdapter
     }
 
     private fun observeViewModel() {
         viewModel.moodEntriesLiveData.observe(viewLifecycleOwner, Observer { entries ->
-            moodAdapter = MoodAdapter(requireContext(), entries.toMutableList())
+            moodAdapter = MoodAdapter(
+                requireContext(), 
+                entries.toMutableList(),
+                onDeleteEntry = { entry ->
+                    viewModel.deleteMoodEntry(entry)
+                }
+            )
             listMoodHistory.adapter = moodAdapter
         })
         

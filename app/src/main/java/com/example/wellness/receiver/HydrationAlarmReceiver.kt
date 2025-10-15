@@ -11,7 +11,7 @@ class HydrationAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == "com.example.wellness.HYDRATION_REMINDER") {
-            // Get current hydration settings and intake
+
             val prefs = context.getSharedPreferences("hydration_prefs", Context.MODE_PRIVATE)
             val settingsJson = prefs.getString("hydration_settings", null)
             val currentIntake = prefs.getInt("today_intake", 0)
@@ -20,17 +20,19 @@ class HydrationAlarmReceiver : BroadcastReceiver() {
                 try {
                     Gson().fromJson(settingsJson, HydrationSettings::class.java)
                 } catch (e: Exception) {
-                    HydrationSettings() // Default settings
+                    HydrationSettings()
                 }
             } else {
-                HydrationSettings() // Default settings
+                HydrationSettings()
             }
             
-            // Only show notification if reminders are enabled
-            if (settings.reminderEnabled) {
-                val notificationService = HydrationNotificationService(context)
-                notificationService.showHydrationReminder(currentIntake, settings.dailyGoal)
-            }
+
+            val notificationService = HydrationNotificationService(context)
+            notificationService.showHydrationReminder(currentIntake, settings.dailyGoal)
+            
+
+            val reminderManager = com.example.wellness.utils.HydrationReminderManager.withAlarmManager(context)
+            reminderManager.scheduleNextReminder(settings)
         }
     }
 }

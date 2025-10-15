@@ -1,17 +1,21 @@
 package com.example.wellness.ui.hydration
 
-import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.*
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.example.wellness.R
 import com.example.wellness.data.HydrationSettings
-import java.util.*
 
 class HydrationFragment : Fragment() {
 
@@ -30,27 +34,13 @@ class HydrationFragment : Fragment() {
     private lateinit var btnConfirmCustom: Button
     private lateinit var etDailyGoal: EditText
     private lateinit var etReminderInterval: EditText
-    private lateinit var switchReminders: Switch
     private lateinit var btnSaveSettings: Button
     private lateinit var listHydrationHistory: ListView
     
-    // New reminder time controls
-    private lateinit var radioGroupReminderMode: RadioGroup
-    private lateinit var radioTimeBased: RadioButton
-    private lateinit var radioIntervalBased: RadioButton
-    private lateinit var layoutSpecificTimes: LinearLayout
+    // Reminder controls
     private lateinit var layoutIntervalSettings: LinearLayout
-    private lateinit var btnAddTime: Button
-    private lateinit var btnClearAllTimes: Button
-    private lateinit var listReminderTimes: ListView
-    private lateinit var btnStartTime: Button
-    private lateinit var btnEndTime: Button
     
     private lateinit var hydrationAdapter: HydrationAdapter
-    private lateinit var reminderTimeAdapter: ReminderTimeAdapter
-    private val reminderTimes = mutableListOf<String>()
-    private var startTime = "08:00"
-    private var endTime = "22:00"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -82,21 +72,11 @@ class HydrationFragment : Fragment() {
         btnConfirmCustom = view.findViewById(R.id.btnConfirmCustom)
         etDailyGoal = view.findViewById(R.id.etDailyGoal)
         etReminderInterval = view.findViewById(R.id.etReminderInterval)
-        switchReminders = view.findViewById(R.id.switchReminders)
         btnSaveSettings = view.findViewById(R.id.btnSaveSettings)
         listHydrationHistory = view.findViewById(R.id.listHydrationHistory)
         
-        // New reminder time controls
-        radioGroupReminderMode = view.findViewById(R.id.radioGroupReminderMode)
-        radioTimeBased = view.findViewById(R.id.radioTimeBased)
-        radioIntervalBased = view.findViewById(R.id.radioIntervalBased)
-        layoutSpecificTimes = view.findViewById(R.id.layoutSpecificTimes)
+        // Reminder controls
         layoutIntervalSettings = view.findViewById(R.id.layoutIntervalSettings)
-        btnAddTime = view.findViewById(R.id.btnAddTime)
-        btnClearAllTimes = view.findViewById(R.id.btnClearAllTimes)
-        listReminderTimes = view.findViewById(R.id.listReminderTimes)
-        btnStartTime = view.findViewById(R.id.btnStartTime)
-        btnEndTime = view.findViewById(R.id.btnEndTime)
     }
 
     private fun setupQuickAddButtons() {
@@ -147,105 +127,34 @@ class HydrationFragment : Fragment() {
     }
 
     private fun setupSettings() {
-        // Setup reminder mode radio group
-        radioGroupReminderMode.setOnCheckedChangeListener { _, checkedId ->
-            when (checkedId) {
-                R.id.radioTimeBased -> {
-                    layoutSpecificTimes.visibility = View.VISIBLE
-                    layoutIntervalSettings.visibility = View.GONE
-                }
-                R.id.radioIntervalBased -> {
-                    layoutSpecificTimes.visibility = View.GONE
-                    layoutIntervalSettings.visibility = View.VISIBLE
-                }
-            }
-        }
-        
-        // Setup reminder times list
-        reminderTimeAdapter = ReminderTimeAdapter(
-            requireContext(),
-            reminderTimes,
-            onRemoveTime = { timeToRemove ->
-                reminderTimes.remove(timeToRemove)
-                reminderTimeAdapter.notifyDataSetChanged()
-            }
-        )
-        listReminderTimes.adapter = reminderTimeAdapter
-        
-        // Setup add time button
-        btnAddTime.setOnClickListener {
-            showTimePicker { selectedTime ->
-                if (!reminderTimes.contains(selectedTime)) {
-                    reminderTimes.add(selectedTime)
-                    reminderTimes.sort()
-                    reminderTimeAdapter.notifyDataSetChanged()
-                } else {
-                    Toast.makeText(requireContext(), "This time is already added", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-        
-        // Setup clear all times button
-        btnClearAllTimes.setOnClickListener {
-            reminderTimes.clear()
-            reminderTimeAdapter.notifyDataSetChanged()
-        }
-        
-        // Setup start time picker
-        btnStartTime.setOnClickListener {
-            showTimePicker { selectedTime ->
-                startTime = selectedTime
-                btnStartTime.text = selectedTime
-            }
-        }
-        
-        // Setup end time picker
-        btnEndTime.setOnClickListener {
-            showTimePicker { selectedTime ->
-                endTime = selectedTime
-                btnEndTime.text = selectedTime
-            }
-        }
         
         btnSaveSettings.setOnClickListener {
             try {
                 val dailyGoal = etDailyGoal.text.toString().toInt()
-                val reminderEnabled = switchReminders.isChecked
+                val reminderInterval = etReminderInterval.text.toString().toInt()
                 
                 if (dailyGoal <= 0) {
                     Toast.makeText(requireContext(), "Daily goal must be greater than 0", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 
-                val settings = if (radioTimeBased.isChecked) {
-                    if (reminderTimes.isEmpty()) {
-                        Toast.makeText(requireContext(), "Please add at least one reminder time", Toast.LENGTH_SHORT).show()
-                        return@setOnClickListener
-                    }
-                    HydrationSettings(
-                        dailyGoal = dailyGoal,
-                        reminderEnabled = reminderEnabled,
-                        reminderMode = "times",
-                        reminderTimes = reminderTimes.toList()
-                    )
-                } else {
-                    val reminderInterval = etReminderInterval.text.toString().toInt()
-                    if (reminderInterval <= 0) {
-                        Toast.makeText(requireContext(), "Reminder interval must be greater than 0", Toast.LENGTH_SHORT).show()
-                        return@setOnClickListener
-                    }
-                    HydrationSettings(
-                        dailyGoal = dailyGoal,
-                        reminderEnabled = reminderEnabled,
-                        reminderMode = "interval",
-                        reminderInterval = reminderInterval,
-                        startTime = startTime,
-                        endTime = endTime
-                    )
+                if (reminderInterval <= 0) {
+                    Toast.makeText(requireContext(), "Reminder interval must be greater than 0", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
                 }
+                
+                val settings = HydrationSettings(
+                    dailyGoal = dailyGoal,
+                    reminderMode = "interval",
+                    reminderInterval = reminderInterval
+                )
                 
                 viewModel.updateHydrationSettings(settings)
                 Toast.makeText(requireContext(), "Settings saved successfully!", Toast.LENGTH_SHORT).show()
+                
+                // Show notification when settings are saved
+                val notificationService = com.example.wellness.service.HydrationNotificationService(requireContext())
+                notificationService.showSettingsSavedNotification(settings.reminderInterval)
                 
                 // Clear the form and reload settings
                 clearSettingsForm()
@@ -257,43 +166,12 @@ class HydrationFragment : Fragment() {
         }
     }
     
-    private fun showTimePicker(onTimeSelected: (String) -> Unit) {
-        val calendar = Calendar.getInstance()
-        val hour = calendar.get(Calendar.HOUR_OF_DAY)
-        val minute = calendar.get(Calendar.MINUTE)
-
-        TimePickerDialog(
-            requireContext(),
-            { _, selectedHour, selectedMinute ->
-                val timeString = String.format("%02d:%02d", selectedHour, selectedMinute)
-                onTimeSelected(timeString)
-            },
-            hour,
-            minute,
-            true
-        ).show()
-    }
     
     private fun clearSettingsForm() {
-        // Clear reminder times list
-        reminderTimes.clear()
-        reminderTimeAdapter.notifyDataSetChanged()
-        
         // Reset to default values
         etDailyGoal.setText("2000")
         etReminderInterval.setText("120")
-        startTime = "08:00"
-        endTime = "22:00"
-        btnStartTime.text = startTime
-        btnEndTime.text = endTime
         
-        // Reset to time-based mode
-        radioTimeBased.isChecked = true
-        layoutSpecificTimes.visibility = View.VISIBLE
-        layoutIntervalSettings.visibility = View.GONE
-        
-        // Reset reminder switch
-        switchReminders.isChecked = true
         
         // Hide custom amount input if visible
         layoutCustomAmount.visibility = View.GONE
@@ -306,31 +184,9 @@ class HydrationFragment : Fragment() {
             // Update daily goal
             etDailyGoal.setText(settings.dailyGoal.toString())
             
-            // Update reminder mode
-            if (settings.reminderMode == "times") {
-                radioTimeBased.isChecked = true
-                layoutSpecificTimes.visibility = View.VISIBLE
-                layoutIntervalSettings.visibility = View.GONE
-                
-                // Update reminder times
-                reminderTimes.clear()
-                reminderTimes.addAll(settings.reminderTimes)
-                reminderTimeAdapter.notifyDataSetChanged()
-            } else {
-                radioIntervalBased.isChecked = true
-                layoutSpecificTimes.visibility = View.GONE
-                layoutIntervalSettings.visibility = View.VISIBLE
-                
-                // Update interval settings
-                etReminderInterval.setText(settings.reminderInterval.toString())
-                startTime = settings.startTime
-                endTime = settings.endTime
-                btnStartTime.text = startTime
-                btnEndTime.text = endTime
-            }
+            // Update interval settings
+            etReminderInterval.setText(settings.reminderInterval.toString())
             
-            // Update reminder enabled switch
-            switchReminders.isChecked = settings.reminderEnabled
             
             // Show confirmation message
             Toast.makeText(requireContext(), "Settings reloaded successfully!", Toast.LENGTH_SHORT).show()
@@ -338,7 +194,13 @@ class HydrationFragment : Fragment() {
     }
 
     private fun setupHistory() {
-        hydrationAdapter = HydrationAdapter(requireContext(), mutableListOf())
+        hydrationAdapter = HydrationAdapter(
+            requireContext(), 
+            mutableListOf(),
+            onDeleteEntry = { entry ->
+                viewModel.deleteHydrationEntry(entry)
+            }
+        )
         listHydrationHistory.adapter = hydrationAdapter
     }
 
@@ -363,28 +225,19 @@ class HydrationFragment : Fragment() {
         viewModel.hydrationSettingsLiveData.observe(viewLifecycleOwner, Observer { settings ->
             tvDailyGoal.text = "${settings.dailyGoal}ml"
             etDailyGoal.setText(settings.dailyGoal.toString())
-            switchReminders.isChecked = settings.reminderEnabled
-            
-            // Update reminder mode
-            if (settings.reminderMode == "times") {
-                radioTimeBased.isChecked = true
-                reminderTimes.clear()
-                reminderTimes.addAll(settings.reminderTimes)
-                reminderTimeAdapter.notifyDataSetChanged()
-            } else {
-                radioIntervalBased.isChecked = true
-                etReminderInterval.setText(settings.reminderInterval.toString())
-                startTime = settings.startTime
-                endTime = settings.endTime
-                btnStartTime.text = startTime
-                btnEndTime.text = endTime
-            }
+            etReminderInterval.setText(settings.reminderInterval.toString())
         })
         
         // Observe today's entries
         viewModel.hydrationEntriesLiveData.observe(viewLifecycleOwner, Observer { entries ->
             val todayEntries = viewModel.getTodayEntries()
-            hydrationAdapter = HydrationAdapter(requireContext(), todayEntries.toMutableList())
+            hydrationAdapter = HydrationAdapter(
+                requireContext(), 
+                todayEntries.toMutableList(),
+                onDeleteEntry = { entry ->
+                    viewModel.deleteHydrationEntry(entry)
+                }
+            )
             listHydrationHistory.adapter = hydrationAdapter
             
             // Auto-scroll to the newest entry (index 0) after adapter is updated

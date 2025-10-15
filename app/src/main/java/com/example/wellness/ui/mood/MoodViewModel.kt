@@ -61,6 +61,21 @@ class MoodViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getMoodEntries(): List<MoodEntry> = moodEntries.toList()
+    
+    fun deleteMoodEntry(moodEntry: MoodEntry) {
+        moodEntries.removeAll { 
+            it.timestamp == moodEntry.timestamp && 
+            it.moodRating == moodEntry.moodRating &&
+            it.energyLevel == moodEntry.energyLevel &&
+            it.stressLevel == moodEntry.stressLevel
+        }
+        
+        saveMoodEntries()
+        updateCurrentMood()
+        calculateAverageMood()
+        calculateMoodStreak()
+        _moodEntries.value = moodEntries.toList()
+    }
 
     private fun updateCurrentMood() {
         val today = getTodayDate()
